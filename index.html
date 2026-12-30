@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>നാട്ടറിവ് &amp; വോയ്‌സ് കീപ്‌സേക്ക് — സാമ്പിൾ</title>
+  <title>നാട്ടറിവ് &amp; ഓർമ്മ പെട്ടി — സാമ്പിൾ</title>
   <style>
     :root {
       --bg: #f6f5f0;
@@ -206,7 +206,7 @@
     </details>
   </div>
 
-  <script>
+  
     const PHONE = "919495315236";
 
     function getSelectedPackage() {
@@ -273,6 +273,28 @@
       .forEach(cb => cb.addEventListener("change", updateWhatsAppLink));
 
     updateWhatsAppLink();
+    <script>
+  (function () {
+    const isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
+    if (!isDemo) return;
+
+    // പാക്കേജുകൾ / വില കാണിക്കുന്ന ഭാഗങ്ങൾ താൽക്കാലികമായി മറയ്ക്കുന്നു
+    const targets = document.querySelectorAll(
+      '#packagesSection, .packages-box, [data-packages], section'
+    );
+    targets.forEach((el) => {
+      const txt = (el.textContent || '');
+      if (txt.includes('₹300') || txt.includes('കുടുംബ ആൽബം') || txt.includes('പാക്കേജുകൾ')) {
+        if (el.tagName !== 'BODY' && el.tagName !== 'HTML') {
+          el.style.display = 'none';
+        }
+      }
+    });
+  })();
+
+
   </script>
+  
+  
 </body>
 </html>
