@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ശബ്ദഓർമ്മ — QR കാർഡ്</title>
+  <title>ഓർമ്മപ്പെട്ടി — QR കാർഡ്</title>
   <style>
     :root {
       --bg: #111514;
@@ -169,7 +169,7 @@
       <h2>കാർഡ് വിവരങ്ങൾ</h2>
 
       <label>ശീർഷകം</label>
-      <input id="titleInput" value="പിറന്നാൾ ശബ്ദഓർമ്മ" />
+      <input id="titleInput" value="പിറന്നാൾ ഓർമ്മപ്പെട്ടി" />
 
       <label>പേര് / കുടുംബം</label>
       <input id="personInput" value="കോളയാട് — കുടുംബ ഓർമ്മ" />
@@ -202,8 +202,8 @@
 
     <div class="preview-box">
       <div id="cardPreview" class="card">
-        <span class="badge">ശബ്ദഓർമ്മ</span>
-        <h1 id="outTitle">പിറന്നാൾ ശബ്ദഓർമ്മ</h1>
+        <span class="badge">ഓർമ്മപ്പെട്ടി</span>
+        <h1 id="outTitle">പിറന്നാൾ ഓർമ്മപ്പെട്ടി</h1>
         <p id="outNote" class="subtitle">സ്കാൻ ചെയ്ത് ഓർമ്മകൾ കേൾക്കൂ. എന്നെന്നും സൂക്ഷിക്കാവുന്ന ശബ്ദസമ്മാനം.</p>
 
         <div class="qr-row">
@@ -216,7 +216,7 @@
         </div>
 
         <div class="footer-note">
-          <span>നാട്ടറിവ് &amp; ശബ്ദഓർമ്മ</span>
+          <span>നാട്ടറിവ് &amp; ഓർമ്മപ്പെട്ടി</span>
           <span id="outWa">WA: 919495315236</span>
         </div>
       </div>
@@ -248,7 +248,7 @@
         renderCard.initialized = true;
       }
 
-      document.getElementById('outTitle').textContent = els.title.value.trim() || 'ശബ്ദഓർമ്മ';
+      document.getElementById('outTitle').textContent = els.title.value.trim() || 'ഓർമ്മപ്പെട്ടി';
       document.getElementById('outPerson').textContent = els.person.value.trim() || '-';
       document.getElementById('outDate').textContent = els.date.value.trim() || '-';
       document.getElementById('outNote').textContent = els.note.value.trim() || '';
@@ -331,29 +331,24 @@
       const ctx = out.getContext('2d');
       ctx.scale(scale, scale);
 
-      // Background & gold border
       ctx.fillStyle = '#fbf8f1';
       ctx.fillRect(0, 0, width, height);
       ctx.strokeStyle = '#b88c3a';
       ctx.lineWidth = 6;
       ctx.strokeRect(10, 10, width - 20, height - 20);
 
-      // Badge
       ctx.fillStyle = '#14533c';
       ctx.font = 'bold 14px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('ശബ്ദഓർമ്മ', 34, 52);
+      ctx.fillText('ഓർമ്മപ്പെട്ടി', 34, 52);
 
-      // Title (wrapped)
       ctx.fillStyle = '#17201d';
       ctx.font = 'bold 28px "Noto Sans Malayalam", sans-serif';
-      let y = wrapText(ctx, els.title.value.trim() || 'ശബ്ദഓർമ്മ', 34, 92, width - 68, 38, 2);
+      let y = wrapText(ctx, els.title.value.trim() || 'ഓർമ്മപ്പെട്ടി', 34, 92, width - 68, 38, 2);
 
-      // Subtitle note (wrapped)
       ctx.fillStyle = '#5c6863';
       ctx.font = '15px "Noto Sans Malayalam", sans-serif';
       y = wrapText(ctx, els.note.value.trim(), 34, y + 6, width - 68, 22, 2);
 
-      // QR box
       const qrBoxY = y + 14;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(34, qrBoxY, 176, 176);
@@ -362,7 +357,6 @@
       ctx.strokeRect(34, qrBoxY, 176, 176);
       ctx.drawImage(els.canvas, 42, qrBoxY + 8, 160, 160);
 
-      // Meta details beside QR
       const metaX = 228;
       ctx.fillStyle = '#14533c';
       ctx.font = 'bold 14px "Noto Sans Malayalam", sans-serif';
@@ -382,7 +376,6 @@
       ctx.font = '12px sans-serif';
       wrapText(ctx, els.url.value.trim(), metaX, my + 18, width - metaX - 34, 17, 4);
 
-      // Footer
       const footY = height - 42;
       ctx.strokeStyle = 'rgba(23,32,29,0.16)';
       ctx.beginPath();
@@ -392,11 +385,11 @@
 
       ctx.fillStyle = '#5c6863';
       ctx.font = '13px "Noto Sans Malayalam", sans-serif';
-      ctx.fillText('നാട്ടറിവ് & ശബ്ദഓർമ്മ', 34, footY);
+      ctx.fillText('നാട്ടറിവ് & ഓർമ്മപ്പെട്ടി', 34, footY);
       ctx.fillText('WA: ' + els.wa.value.trim(), width - 175, footY);
 
       const link = document.createElement('a');
-      link.download = 'shabdha-orma-qr-card.png';
+      link.download = 'ormappetti-qr-card.png';
       link.href = out.toDataURL('image/png');
       link.click();
     }
@@ -411,7 +404,7 @@
 
     function printThermalSlip() {
       const slip =
-        `ശബ്ദഓർമ്മ\n` +
+        `ഓർമ്മപ്പെട്ടി\n` +
         `${els.title.value.trim()}\n` +
         `${els.person.value.trim()}\n` +
         `Date: ${els.date.value.trim()}\n` +
