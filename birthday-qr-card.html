@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>പിറന്നാൾ വോയ്‌സ് QR കാർഡ്</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --accent: #0f766e;
+      --border: #d8d1c5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Malayalam", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px;
+    }
+    .controls {
+      max-width: 780px;
+      margin: 0 auto 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .controls label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+    .controls input {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button.secondary { background: #334155; }
+
+    .grid {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    /* 1. WhatsApp ഇമേജ് കാർഡ് (1080x1080 അനുപാതം) */
+    .wa-card {
+      background: linear-gradient(160deg, #fffdf9 0%, #eef7f5 100%);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      background: #ccfbf1;
+      color: #115e59;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    h1 { margin: 12px 0 6px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    .qr-box {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+    }
+    .qr-box img { width: 100%; height: 100%; object-fit: contain; }
+    .date-line { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+    /* 2. പ്രിന്റ് കാർഡ് (കല്യാണ/പിറന്നാൾ കാർഡിൽ ഒട്ടിക്കാൻ / അച്ചടിക്കാൻ) */
+    .print-card {
+      background: var(--card);
+      border: 1.5px dashed #64748b;
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 118px;
+      gap: 14px;
+      align-items: center;
+    }
+    .print-card h2 { margin: 0 0 6px; font-size: 18px; }
+    .print-card p { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .print-qr {
+      width: 112px;
+      height: 112px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fff;
+    }
+    .print-qr img { width: 100%; height: 100%; object-fit: contain; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls, .wa-card, .no-print { display: none !important; }
+      .grid { display: block; max-width: none; }
+      .print-card { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <label>
+      ഓഡിയോ ലിങ്ക് (സ്വകാര്യ ലിങ്ക് / ഡെമോ URL)
+      <input id="audioUrl" type="url" value="https://kanakotswaraj-lang.github.io/voice-memories-ml/" />
+    </label>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <label>
+        പേര് / ആശംസാ തലക്കെട്ട്
+        <input id="recipient" type="text" value="പിറന്നാൾ ആശംസകൾ" />
+      </label>
+      <label>
+        തീയതി (DD-MM-YYYY)
+        <input id="dateVal" type="text" value="30-12-2026" />
+      </label>
+    </div>
+    <div class="btn-row">
+      <button type="button" onclick="updateQR()">QR അപ്‌ഡേറ്റ് ചെയ്യുക</button>
+      <button type="button" class="secondary" onclick="window.print()">പ്രിന്റ് കാർഡ് (PDF/Print)</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- വാട്‌സാപ്പ് ഇമേജ് കാർഡ് -->
+    <section class="wa-card" id="waCard">
+      <span class="tag">ശബ്ദ ഓർമ്മ • QR കാർഡ്</span>
+      <h1 id="waTitle">പിറന്നാൾ ആശംസകൾ</h1>
+      <p class="sub">സ്കാൻ ചെയ്ത് മുതിർന്നവരുടെ ശബ്ദ ആശംസ കേൾക്കൂ</p>
+      <div class="qr-box">
+        <img id="qrImgWa" alt="QR Code" />
+      </div>
+      <div class="date-line" id="waMeta">തീയതി: 30-12-2026</div>
+    </section>
+
+    <!-- പ്രിന്റ് ടെംപ്ലേറ്റ് -->
+    <section class="print-card">
+      <div>
+        <h2 id="prTitle">പിറന്നാൾ ആശംസകൾ</h2>
+        <p>കുടുംബത്തിലെ മുതിർന്നവരുടെ ആശംസ QR സ്കാൻ ചെയ്ത് കേൾക്കാം.</p>
+        <p class="date-line" id="prMeta">തീയതി: 30-12-2026</p>
+      </div>
+      <div class="print-qr">
+        <img id="qrImgPr" alt="Print QR Code" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function updateQR() {
+      const url = document.getElementById("audioUrl").value.trim() || "https://example.com";
+      const title = document.getElementById("recipient").value.trim() || "പിറന്നാൾ ആശംസകൾ";
+      const dateStr = document.getElementById("dateVal").value.trim() || "30-12-2026";
+      const qrApi = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(url);
+
+      document.getElementById("qrImgWa").src = qrApi;
+      document.getElementById("qrImgPr").src = qrApi;
+      document.getElementById("waTitle").textContent = title;
+      document.getElementById("prTitle").textContent = title;
+      document.getElementById("waMeta").textContent = "തീയതി: " + dateStr;
+      document.getElementById("prMeta").textContent = "തീയതി: " + dateStr;
+    }
+    updateQR();
+  </script>
+</body>
+</html>
