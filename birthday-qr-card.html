@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice Memories — QR Card</title>
+  <title>ശബ്ദഓർമ്മ — QR കാർഡ്</title>
   <style>
     :root {
       --bg: #111514;
@@ -77,7 +77,6 @@
     .btn-gold { background: var(--gold); color: #121514; }
     .btn-green { background: #1f7a58; color: #fff; }
     .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
-    .btn-full { grid-column: 1 / -1; }
 
     .preview-box {
       display: flex;
@@ -94,7 +93,6 @@
       padding: 24px;
       border: 2px solid var(--gold);
       box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-      position: relative;
     }
     .card.thermal {
       max-width: 300px;
@@ -105,8 +103,7 @@
     .badge {
       display: inline-block;
       font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--accent);
       border: 1px solid rgba(20,83,60,0.3);
       padding: 4px 10px;
@@ -115,8 +112,8 @@
     }
     .card h1 {
       margin: 12px 0 6px;
-      font-size: 24px;
-      line-height: 1.25;
+      font-size: 23px;
+      line-height: 1.28;
       color: var(--ink);
     }
     .subtitle {
@@ -172,7 +169,7 @@
       <h2>കാർഡ് വിവരങ്ങൾ</h2>
 
       <label>ശീർഷകം</label>
-      <input id="titleInput" value="പിറന്നാൾ വോയ്‌സ് കീപ്‌സേക്" />
+      <input id="titleInput" value="പിറന്നാൾ ശബ്ദഓർമ്മ" />
 
       <label>പേര് / കുടുംബം</label>
       <input id="personInput" value="കോളയാട് — കുടുംബ ഓർമ്മ" />
@@ -205,8 +202,8 @@
 
     <div class="preview-box">
       <div id="cardPreview" class="card">
-        <span class="badge">Voice Memories</span>
-        <h1 id="outTitle">പിറന്നാൾ വോയ്‌സ് കീപ്‌സേക്</h1>
+        <span class="badge">ശബ്ദഓർമ്മ</span>
+        <h1 id="outTitle">പിറന്നാൾ ശബ്ദഓർമ്മ</h1>
         <p id="outNote" class="subtitle">സ്കാൻ ചെയ്ത് ഓർമ്മകൾ കേൾക്കൂ. എന്നെന്നും സൂക്ഷിക്കാവുന്ന ശബ്ദസമ്മാനം.</p>
 
         <div class="qr-row">
@@ -219,7 +216,7 @@
         </div>
 
         <div class="footer-note">
-          <span>നാട്ടറിവ് &amp; വോയ്‌സ് കീപ്‌സേക്</span>
+          <span>നാട്ടറിവ് &amp; ശബ്ദഓർമ്മ</span>
           <span id="outWa">WA: 919495315236</span>
         </div>
       </div>
@@ -230,7 +227,6 @@
   </div>
 
   <script>
-    // Lightweight QR matrix fallback using Google Chart / QR server image drawn onto canvas
     const els = {
       title: document.getElementById('titleInput'),
       person: document.getElementById('personInput'),
@@ -252,7 +248,7 @@
         renderCard.initialized = true;
       }
 
-      document.getElementById('outTitle').textContent = els.title.value.trim() || 'Voice Memories';
+      document.getElementById('outTitle').textContent = els.title.value.trim() || 'ശബ്ദഓർമ്മ';
       document.getElementById('outPerson').textContent = els.person.value.trim() || '-';
       document.getElementById('outDate').textContent = els.date.value.trim() || '-';
       document.getElementById('outNote').textContent = els.note.value.trim() || '';
@@ -283,47 +279,124 @@
       img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(text);
     }
 
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        const test = current ? current + ' ' + word : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          if (ctx.measureText(word).width > maxWidth) {
+            let chunk = '';
+            for (const ch of word) {
+              const t2 = chunk + ch;
+              if (ctx.measureText(t2).width <= maxWidth) {
+                chunk = t2;
+              } else {
+                lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            current = chunk;
+          } else {
+            current = word;
+          }
+        }
+      }
+      if (current) lines.push(current);
+
+      const visible = lines.slice(0, maxLines);
+      if (lines.length > maxLines && visible.length) {
+        visible[visible.length - 1] = visible[visible.length - 1].slice(0, -1) + '…';
+      }
+
+      visible.forEach((line, idx) => {
+        ctx.fillText(line, x, y + idx * lineHeight);
+      });
+      return y + visible.length * lineHeight;
+    }
+
     function downloadPng() {
-      const card = els.card;
-      const rect = card.getBoundingClientRect();
-      const out = document.createElement('canvas');
+      const width = 520;
+      const height = 660;
       const scale = 2;
-      out.width = rect.width * scale;
-      out.height = rect.height * scale;
+
+      const out = document.createElement('canvas');
+      out.width = width * scale;
+      out.height = height * scale;
       const ctx = out.getContext('2d');
       ctx.scale(scale, scale);
 
+      // Background & gold border
       ctx.fillStyle = '#fbf8f1';
-      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.fillRect(0, 0, width, height);
       ctx.strokeStyle = '#b88c3a';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(4, 4, rect.width - 8, rect.height - 8);
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, width - 20, height - 20);
+
+      // Badge
+      ctx.fillStyle = '#14533c';
+      ctx.font = 'bold 14px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ശബ്ദഓർമ്മ', 34, 52);
+
+      // Title (wrapped)
+      ctx.fillStyle = '#17201d';
+      ctx.font = 'bold 28px "Noto Sans Malayalam", sans-serif';
+      let y = wrapText(ctx, els.title.value.trim() || 'ശബ്ദഓർമ്മ', 34, 92, width - 68, 38, 2);
+
+      // Subtitle note (wrapped)
+      ctx.fillStyle = '#5c6863';
+      ctx.font = '15px "Noto Sans Malayalam", sans-serif';
+      y = wrapText(ctx, els.note.value.trim(), 34, y + 6, width - 68, 22, 2);
+
+      // QR box
+      const qrBoxY = y + 14;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(34, qrBoxY, 176, 176);
+      ctx.strokeStyle = 'rgba(23,32,29,0.16)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(34, qrBoxY, 176, 176);
+      ctx.drawImage(els.canvas, 42, qrBoxY + 8, 160, 160);
+
+      // Meta details beside QR
+      const metaX = 228;
+      ctx.fillStyle = '#14533c';
+      ctx.font = 'bold 14px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഓർമ്മ:', metaX, qrBoxY + 26);
+      ctx.fillStyle = '#17201d';
+      ctx.font = '14px "Noto Sans Malayalam", sans-serif';
+      let my = wrapText(ctx, els.person.value.trim(), metaX, qrBoxY + 48, width - metaX - 34, 20, 2);
 
       ctx.fillStyle = '#14533c';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText('VOICE MEMORIES', 24, 38);
-
+      ctx.font = 'bold 14px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('തീയതി:', metaX, my + 12);
       ctx.fillStyle = '#17201d';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText(els.title.value.trim(), 24, 74);
-
-      ctx.fillStyle = '#5c6863';
       ctx.font = '14px sans-serif';
-      ctx.fillText(els.person.value.trim() + '  |  ' + els.date.value.trim(), 24, 102);
+      my = wrapText(ctx, els.date.value.trim(), metaX, my + 34, width - metaX - 34, 20, 1);
 
-      ctx.drawImage(els.canvas, 24, 124, 180, 180);
-
-      ctx.fillStyle = '#17201d';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('Scan to listen:', 220, 155);
       ctx.fillStyle = '#5c6863';
       ctx.font = '12px sans-serif';
-      const urlText = els.url.value.trim();
-      ctx.fillText(urlText.slice(0, 26), 220, 180);
-      if (urlText.length > 26) ctx.fillText(urlText.slice(26, 52), 220, 198);
+      wrapText(ctx, els.url.value.trim(), metaX, my + 18, width - metaX - 34, 17, 4);
+
+      // Footer
+      const footY = height - 42;
+      ctx.strokeStyle = 'rgba(23,32,29,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(34, footY - 22);
+      ctx.lineTo(width - 34, footY - 22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#5c6863';
+      ctx.font = '13px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('നാട്ടറിവ് & ശബ്ദഓർമ്മ', 34, footY);
+      ctx.fillText('WA: ' + els.wa.value.trim(), width - 175, footY);
 
       const link = document.createElement('a');
-      link.download = 'voice-memories-qr-card.png';
+      link.download = 'shabdha-orma-qr-card.png';
       link.href = out.toDataURL('image/png');
       link.click();
     }
@@ -338,7 +411,7 @@
 
     function printThermalSlip() {
       const slip =
-        `VOICE MEMORIES\n` +
+        `ശബ്ദഓർമ്മ\n` +
         `${els.title.value.trim()}\n` +
         `${els.person.value.trim()}\n` +
         `Date: ${els.date.value.trim()}\n` +
