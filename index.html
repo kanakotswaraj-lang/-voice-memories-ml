@@ -428,7 +428,7 @@
 <body>
   <div class="wrap">
     <section class="hero">
-      <h1>നാട്ടറിവ് &amp; കുടുംബ വോയ്‌സ് കീപ്‌സേക്ക്</h1>
+      <h1>നാട്ടറിവ് &amp; കുടുംബ വോയ്‌സ് ഓർമ്മപ്പെടുത്തി</h1>
       <p class="muted">
         60 വയസ്സ് കഴിഞ്ഞവരുടെ പഴയ ഓർമ്മകളും നാട്ടുകഥകളും സ്വകാര്യമായി റെക്കോർഡ് ചെയ്ത്,
         <strong>DD-MM-YYYY</strong> തീയതിയോടെ കുടുംബത്തിന് സൂക്ഷിക്കാവുന്ന ഓഡിയോ പാക്കേജായി നൽകുന്ന ചെറിയ പരീക്ഷണം.
@@ -549,7 +549,7 @@
       const pkg = getSelectedPackage();
       const selected = getSelectedQuestions();
 
-      let text = "നമസ്കാരം, വോയ്‌സ് കീപ്‌സേക്ക് ഓഡിയോ പാക്കേജിനെക്കുറിച്ച് അറിയാൻ ആഗ്രഹിക്കുന്നു.";
+      let text = "നമസ്കാരം, വോയ്‌സ് ഓർമ്മ പെട്ടി ഓഡിയോ പാക്കേജിനെക്കുറിച്ച് അറിയാൻ ആഗ്രഹിക്കുന്നു.";
       if (pkg) {
         text += `\nപാക്കേജ്: ${pkg}`;
       }
@@ -599,7 +599,7 @@
       .forEach(cb => cb.addEventListener("change", updateWhatsAppLink));
 
     updateWhatsAppLink();
-    <script>
+  
   (function () {
     const isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
     if (!isDemo) return;
